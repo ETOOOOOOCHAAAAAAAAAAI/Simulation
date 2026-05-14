@@ -32,20 +32,23 @@ func (attack AttackAction) Perform(m *models.WorldMap) {
 			if exists && target.Type() == models.HerbivoreType {
 				if victim, ok := target.(models.Vulnerable); ok { //Type Assertation типо проверка имеет ли тип методы интерфейса
 					victim.TakeDamage(50)
+					entity, _ := m.Entities[currentPos]
+					if p, ok := entity.(*models.Predator); ok {
+						p.Hunger += 60
+					}
 					if victim.IsDead() {
-						m.Remove(newPos)
+						m.Set(newPos, models.NewSkull(newPos))
 					}
 				}
-			} else if !exists || target.Type() == models.GrassType {
-				m.Remove(currentPos)
-				m.Set(newPos, models.NewPredator(newPos))
-
-				// разобраться с тем чтоб ставить старого волка а не нового
-				// подумат насчет set() нужен ли вообще тут
-				// подмуать насчет того чтоб оставлять скелеты на карте а не удалять их
-				// подумать как сделать чтоб волк проходил через траву или мог стоять там же где трава типо сразу 2 обекта на одном коорд
-				// реализовать систему голода для волка
 			}
+			if !exists {
+				m.Move(currentPos, newPos)
+			} else if target.Type() == models.GrassType {
+				// в теории волк может наступить на траву но тогда траву нужно удалить
+				m.Remove(newPos)
+				m.Move(currentPos, newPos)
+			}
+
 		}
 	}
 }

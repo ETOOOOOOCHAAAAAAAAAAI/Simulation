@@ -2,14 +2,20 @@ package models
 
 type Predator struct {
 	Position
-	HP int
+	HP     int
+	Hunger int
 }
 
 func NewPredator(p Position) *Predator {
 	return &Predator{
 		Position: p,
 		HP:       100,
+		Hunger:   100,
 	}
+}
+
+func (p *Predator) SetNewPos(pos Position) {
+	p.Position = pos
 }
 
 func (p *Predator) TakeDamage(amount int) {

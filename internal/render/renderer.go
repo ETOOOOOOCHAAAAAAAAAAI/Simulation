@@ -15,7 +15,7 @@ func (r Renderer) RenderMap(m *models.WorldMap) {
 			if exists {
 				fmt.Print(getSymbol(entity) + " ")
 			} else {
-				fmt.Print(". ")
+				fmt.Print(".  ")
 			}
 		}
 		fmt.Println()
@@ -31,11 +31,10 @@ func getSymbol(entity models.Occupier) string {
 		return "🐺"
 	case models.GrassType:
 		return "🌿"
-
 	case models.RockType:
 		return "🪨"
-	case models.TreeType:
-		return "🌳"
+	case models.SkullType:
+		return "💀"
 	default:
 		return "?"
 	}

@@ -15,6 +15,21 @@ func (m *WorldMap) Set(p Position, e Occupier) error {
 	return nil
 }
 
+func (m *WorldMap) Move(from, to Position) bool {
+	entity, exists := m.Entities[from]
+	if !exists {
+		return false
+	}
+	movable, ok := entity.(Movable)
+	if !ok {
+		return false
+	}
+	delete(m.Entities, from)
+	movable.SetNewPos(to)
+	m.Entities[to] = entity
+	return true
+}
+
 func (m *WorldMap) Remove(p Position) {
 	delete(m.Entities, p)
 }
@@ -29,21 +44,24 @@ type Occupier interface {
 	Pos() Position
 }
 
+type Movable interface {
+	Occupier
+	SetNewPos(p Position)
+}
+
 type Vulnerable interface {
 	TakeDamage(amount int)
 	IsDead() bool
 }
 
-type Tree struct {
-	Position
-}
-type Void struct {
-	Position
-}
 type Grass struct {
 	Position
 }
 type Rock struct {
+	Position
+}
+
+type Skull struct {
 	Position
 }
 type EntityType string
@@ -51,10 +69,9 @@ type EntityType string
 const (
 	GrassType     EntityType = "GRASS"
 	RockType      EntityType = "ROCK"
-	TreeType      EntityType = "TREE"
 	PredatorType  EntityType = "PREDATOR"
 	HerbivoreType EntityType = "HERBIVORE"
-	VoidType      EntityType = "."
+	SkullType     EntityType = "SKULL"
 )
 
 func (g *Grass) Type() EntityType {
@@ -73,20 +90,18 @@ func (h *Herbivore) Type() EntityType {
 	return HerbivoreType
 }
 
-func (t *Tree) Type() EntityType {
-	return TreeType
-}
-
-func (v *Void) Type() EntityType { return VoidType }
-
-func NewVoid(p Position) *Void {
-	return &Void{
-		Position: p,
-	}
+func (s *Skull) Type() EntityType {
+	return SkullType
 }
 
 func NewGrass(p Position) *Grass {
 	return &Grass{
+		Position: p,
+	}
+}
+
+func NewSkull(p Position) *Skull {
+	return &Skull{
 		Position: p,
 	}
 }
@@ -105,10 +120,4 @@ func (r Rock) String() string {
 	return string(r.Type())
 }
 
-func (v Void) String() string {
-	return string(v.Type())
-}
-
-func (t Tree) String() string {
-	return string(t.Type())
-}
+func (s Skull) String() string { return string(s.Type()) }

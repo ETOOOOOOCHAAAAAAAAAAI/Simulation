@@ -37,8 +37,10 @@ func BreadthFirstSearch(m *models.WorldMap, startPos models.Position, targetType
 				continue
 			}
 			entity, exists := m.Entities[neighbor]
-			if exists && entity.Type() == models.RockType {
-				continue
+			if exists {
+				if entity.Type() != targetType && entity.Type() != models.GrassType {
+					continue
+				}
 			}
 			// добавляем только если мы там еще не были
 			if !visited[neighbor] {
@@ -71,8 +73,17 @@ func (move MoveAction) Perform(m *models.WorldMap) {
 		}
 		newPos, found := BreadthFirstSearch(m, currentPos, models.GrassType)
 		if found {
-			m.Remove(currentPos)
-			m.Set(newPos, models.NewHerbivore(newPos))
+			target, exists := m.Entities[newPos]
+
+			if !exists {
+				m.Move(currentPos, newPos)
+			} else if target.Type() == models.GrassType {
+				if h, ok := m.Entities[currentPos].(*models.Herbivore); ok {
+					h.Hunger += 60
+				}
+				m.Remove(newPos)
+				m.Move(currentPos, newPos)
+			}
 		}
 	}
 }
